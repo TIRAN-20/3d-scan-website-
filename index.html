@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — 3D tours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=League+Gothic&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: exact, sunlit, hospitable.
+   IDEA: an architect's model on a drafting table, seen as the dollhouse view of a 3D scan.
+   PICTURE: one live 3D villa that lifts its roof, splits its floors and lets you walk in as you scroll.
+   COLOUR and TYPE: ink-tinted neutrals on Arctic light, one blue accent. League Gothic for giant type, Instrument Serif for headlines, Outfit for everything else.
+   LAYOUT: hero, proof, problem, solution, how it works, FAQ, final CTA and footer. Signature: the tour hotspot ring. */
+:root{color-scheme:light;
+--bg:#F4F6FB;--card:#FFFFFF;--raised:#ECEFF4;--line:rgba(15,23,42,.08);--line2:rgba(15,23,42,.14);
+--ink:#0F172A;--ink2:#4B5565;--ink3:#6B7487;--acc:#2563EB;--acc-d:#1D4ED8;
+--f-disp:'League Gothic','Oswald',Impact,sans-serif;--f-ser:'Instrument Serif',Georgia,serif;--f-ui:'Outfit',system-ui,sans-serif;
+--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f-ui);overflow-x:clip;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(64px,9vw,128px) max(5vw,20px)}
+.white{background:var(--card);border-block:1px solid var(--line)}
+h2.sec{font:400 clamp(40px,4.6vw,56px)/1.04 var(--f-ser);letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance}
+.lede{font-size:18px;line-height:1.6;color:var(--ink2);max-width:36rem;margin:0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 64px;align-items:end;margin-bottom:56px}
+@media(max-width:860px){.head{grid-template-columns:1fr;margin-bottom:40px}}
+.ring{display:inline-block;flex:none;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;position:relative}
+.ring::after{content:"";position:absolute;inset:3px;border-radius:50%;background:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;font:500 15px var(--f-ui);text-decoration:none;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;transition:background-color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease)}
+.btn:hover{background:var(--raised)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:var(--acc-d);border-color:var(--acc-d)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+nav.top{position:fixed;inset:0 0 auto;z-index:20;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(5vw,20px);transition:background-color .2s var(--ease),box-shadow .2s var(--ease)}
+nav.top.solid{background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font:500 18px/1 var(--f-ui);text-decoration:none}
+.logo .ring{color:var(--acc)}
+nav.top ul{display:flex;gap:32px;list-style:none;margin:0;padding:0;font-size:15px}
+nav.top ul a{text-decoration:none;color:var(--ink2);padding:8px 0;transition:color .16s var(--ease)}
+nav.top ul a:hover{color:var(--ink)}
+nav.top .btn{min-height:36px;padding:0 16px;font-size:14px;border-radius:8px}
+@media(max-width:860px){nav.top ul{display:none}}
+
+/* hero */
+.hero{height:420vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#DAE5E7}
+#seq{position:absolute;inset:0;width:100%;height:100%;display:block;background:#DAE5E7 url(frames/f000.webp) 50% 50%/cover no-repeat}
+.cap{position:absolute;left:max(5vw,20px);bottom:clamp(96px,12vh,120px);transform-origin:0 100%;will-change:transform,opacity}
+.mega{font:400 clamp(104px,min(15vw,22vh),220px)/.8 var(--f-disp);text-transform:uppercase;margin:0}
+.kick{font:400 clamp(30px,2.8vw,38px)/1.12 var(--f-ser);margin:16px 0 12px;max-width:14em;text-wrap:balance}
+.cap p.lead{font-size:17px;color:var(--ink2);max-width:30rem;margin:0 0 24px}
+.cap .row{display:flex;flex-wrap:wrap;gap:12px}
+.trust{margin:20px 0 0;font-size:14px;color:var(--ink3)}
+.trust b{font-weight:500;color:var(--ink2)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:400px;box-shadow:0 12px 32px rgba(15,23,42,.12)}
+.note h2{font:400 44px/1.04 var(--f-ser);margin:0 0 8px}
+.note p{margin:0;color:var(--ink2)}
+.note .btn{margin-top:20px}
+.hots{position:absolute;inset:0;pointer-events:none}
+.hs{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .3s var(--ease)}
+.hs i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.22),0 4px 12px rgba(15,23,42,.25)}
+.hs span{background:var(--card);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:500;box-shadow:0 4px 12px rgba(15,23,42,.14);white-space:nowrap}
+.hs.l{flex-direction:row-reverse}
+.hud{position:absolute;right:max(5vw,20px);bottom:88px;width:208px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,.1)}
+.hud svg{display:block;width:100%;height:auto}
+.hud .loc{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--ink3)}
+.hud .loc b{font-weight:500;color:var(--ink)}
+.prog{position:absolute;right:max(5vw,20px);bottom:40px;display:flex;gap:24px;font-size:14px;color:var(--ink3);list-style:none;margin:0;padding:6px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.prog li{display:flex;align-items:center;gap:8px;transition:color .2s var(--ease)}
+.prog li .ring{color:var(--line2);transition:color .2s var(--ease)}
+.prog li.on{color:var(--ink)}.prog li.on .ring{color:var(--acc)}
+.cue{position:absolute;left:max(5vw,20px);bottom:40px;font-size:14px;color:var(--ink3)}
+.veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#DAE5E7 0%,#DAE5E7 36%,rgba(218,229,231,0) 58%),linear-gradient(180deg,#DAE5E7 0%,rgba(218,229,231,0) 22%)}
+@media(max-width:760px){
+ .cap{top:84px;bottom:auto;right:20px}
+ .mega{font-size:26vw}
+ .kick{font-size:26px;margin-top:12px}
+ .cap p.lead{font-size:15px;margin-bottom:20px}
+ .c1,.c2,.c3{top:auto;bottom:88px}
+ .note{max-width:none;padding:20px}.note h2{font-size:34px}
+ .hud,.cue{display:none}
+ .veil{display:block;position:absolute;inset:0 0 auto;height:74%;background:linear-gradient(180deg,rgba(218,229,231,.95) 0%,rgba(218,229,231,.85) 60%,rgba(218,229,231,0) 100%);pointer-events:none}
+ .prog{left:20px;right:20px;bottom:28px;justify-content:space-between;gap:8px;font-size:13px}
+}
+@media(max-width:760px) and (orientation:portrait){#seq{background-size:155% auto;background-position:60% 92%}}
+
+/* proof */
+.proof .logos{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:center;color:var(--ink2);font:500 18px var(--f-ui);margin-bottom:48px}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.quote{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin:0}
+.quote p{font:400 24px/1.25 var(--f-ser);margin:0 0 16px}
+.quote cite{font-style:normal;font-size:14px;color:var(--ink3)}
+
+/* problem */
+.costs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.cost{padding:32px 24px 0 0;border-right:1px solid var(--line);margin-right:24px}
+.cost:last-child{border-right:0;margin-right:0}
+.cost .w{font:400 56px/.9 var(--f-disp);margin-bottom:16px}
+.cost h3{font:500 18px/1.35 var(--f-ui);margin:0 0 8px}
+.cost p{margin:0;color:var(--ink2)}
+@media(max-width:980px){.costs{grid-template-columns:repeat(2,minmax(0,1fr))}.cost{border-right:0;margin-right:0;padding:24px 24px 24px 0;border-bottom:1px solid var(--line)}}
+@media(max-width:560px){.costs{grid-template-columns:1fr}}
+
+/* solution */
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.feat .vis{background:var(--raised);aspect-ratio:16/9;display:grid;place-items:center;color:var(--ink3)}
+.feat .vis svg{width:78%;height:78%;overflow:visible}
+.feat .txt{padding:24px}
+.feat h3{font:500 20px/1.3 var(--f-ui);margin:0 0 8px}
+.feat p{margin:0;color:var(--ink2)}
+.feat.big{grid-column:span 2;grid-row:span 2}
+.feat.big .vis{aspect-ratio:auto;flex:1;min-height:320px}
+.feat.big h3{font:400 40px/1.04 var(--f-ser)}
+.feat.big p{font-size:18px;max-width:34rem}
+@media(max-width:980px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat.big{grid-row:auto}}
+@media(max-width:600px){.feats{grid-template-columns:1fr}.feat.big{grid-column:auto}.feat.big .vis{min-height:220px}.feat.big h3{font-size:32px}}
+
+/* how it works */
+.proc{height:300vh;position:relative}
+.proc .stick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:48px;padding:0 max(5vw,20px);max-width:1340px;margin:0 auto}
+.steps{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:4px}
+.steps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:16px;padding:16px 0;color:var(--ink3);transition:color .2s var(--ease)}
+.steps li .ring{margin-top:12px;color:var(--line2);transition:color .2s var(--ease)}
+.steps li.on{color:var(--ink)}.steps li.on .ring{color:var(--acc)}
+.steps h3{font:400 44px/1 var(--f-disp);margin:0 0 4px}
+.steps p{margin:0;max-width:28rem}
+.steps li.on p{color:var(--ink2)}
+.stage{perspective:1500px;height:min(520px,66vh);display:grid;place-items:center}
+.tower{position:relative;width:min(300px,62vw);aspect-ratio:1;transform-style:preserve-3d;transform:rotateX(57deg) rotateZ(-38deg)}
+.plate{position:absolute;inset:0;border-radius:20px;background:var(--bg);border:1px solid var(--line2);padding:24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:-16px 16px 32px -16px rgba(15,23,42,.18);transition:background-color .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease)}
+.plate b{font:500 24px var(--f-ui)}
+.plate.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.art{height:56%;border-radius:12px;border:1px solid currentColor;opacity:.5}
+.a-scan{background:repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 24px)}
+.a-embed{border-top-width:12px}
+.a-grow{display:flex;align-items:flex-end;gap:12px;padding:12px 16px;border:0;border-bottom:1px solid currentColor;border-radius:0}.a-grow i{flex:1;background:currentColor;border-radius:4px 4px 0 0}
+@media(max-width:860px){.proc .stick{grid-template-columns:1fr;align-content:center;gap:0}.steps{margin-top:16px}.steps li:not(.on){display:none}.steps h3{font-size:40px}.stage{height:44vh}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
+.faq .sticky{position:sticky;top:112px}
+.qs{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 0;font:500 19px/1.35 var(--f-ui);min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:12px;height:12px;border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);transform:rotate(45deg) translateY(-3px);transition:transform .2s var(--ease)}
+details[open] summary::after{transform:rotate(-135deg) translateY(-3px)}
+details p{margin:0 0 24px;color:var(--ink2);max-width:40rem}
+@media(max-width:900px){.faq{grid-template-columns:1fr;gap:32px}.faq .sticky{position:static}}
+
+/* final cta */
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:start}
+.cta h2.sec{font-size:clamp(44px,5.4vw,68px)}
+.checks{margin:32px 0 0;padding:0;list-style:none;display:grid;gap:12px;color:var(--ink2)}
+.checks li{display:flex;gap:12px;align-items:center}
+.checks .ring{color:var(--acc)}
+form{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:32px;display:grid;gap:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:grid;gap:8px;font-size:14px;font-weight:500}
+input,select,textarea{font:400 16px var(--f-ui);color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:12px;min-height:48px;width:100%;transition:border-color .16s var(--ease)}
+textarea{min-height:112px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--ink3)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none}
+fieldset{border:0;padding:0;margin:0}
+legend{font-size:14px;font-weight:500;margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;cursor:pointer;font-weight:400;background:var(--card);transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease)}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.err{color:#DC2626;font-size:14px}.err:empty{display:none}
+.ok{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--ink2)}
+form .btn{justify-self:start}
+@media(max-width:860px){.cta .wrap{grid-template-columns:1fr;gap:40px}form{padding:24px}}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+
+footer{background:var(--ink);color:#A3A9B8;padding:80px max(5vw,20px) 32px}
+.fgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:40px}
+footer .big{font:400 clamp(72px,9vw,128px)/.8 var(--f-disp);color:var(--bg);text-transform:uppercase;margin-bottom:16px}
+footer h4{font:500 14px var(--f-ui);color:#EEF0F5;margin:0 0 16px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+footer a{text-decoration:none;transition:color .16s var(--ease)}footer a:hover{color:#fff}
+footer .base{max-width:1240px;margin:56px auto 0;padding-top:24px;border-top:1px solid rgba(238,240,245,.1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#7A8296}
+@media(max-width:860px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}}
+
+.js .rise{opacity:0;transform:translateY(12px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.js .rise.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.js .rise{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="top" id="nav" aria-label="Main">
+  <a class="logo" href="#top"><span class="ring" aria-hidden="true"></span>Studio</a>
+  <ul><li><a href="#services">Services</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li></ul>
+  <a class="btn pri" href="#contact">Book a scan</a>
+</nav>
+
+<!-- 1. HERO: end result + without the fear, supporting visual, social proof line -->
+<header class="hero" id="top">
+  <div class="stick">
+    <canvas id="seq" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="hots" id="hots" aria-hidden="true">
+      <div class="hs" data-x=".68" data-y=".68"><i></i><span>Living room</span></div>
+      <div class="hs" data-x=".66" data-y=".56"><i></i><span>Dining</span></div>
+      <div class="hs l" data-x=".95" data-y=".46"><i></i><span>Kitchen</span></div>
+    </div>
+    <div class="cap c0">
+      <h1 class="mega">Step<br>inside</h1>
+      <p class="kick">More direct bookings, without the “it looked different online” reviews</p>
+      <p class="lead">3D tours that let guests walk through your hotel, villa, restaurant or apartment before they book, plus the website and marketing that bring them to it</p>
+      <div class="row"><a class="btn pri" href="#contact">Book a scan</a><a class="btn" href="#how">How it works</a></div>
+      <p class="trust" id="trust" hidden></p>
+    </div>
+    <div class="cap c1 note" style="opacity:0;visibility:hidden">
+      <h2>See every room at once</h2>
+      <p>A dollhouse view shows guests the whole layout: every floor, every room and how they connect.</p>
+    </div>
+    <div class="cap c2 note" style="opacity:0;visibility:hidden">
+      <h2>Then walk right in</h2>
+      <p>They move from the pool deck straight into the living room, at their own pace.</p>
+    </div>
+    <div class="cap c3 note" style="opacity:0;visibility:hidden">
+      <h2>You just stepped inside</h2>
+      <p>This is what guests can do on your website before they book.</p>
+      <a class="btn pri" href="#contact">Book a scan</a>
+    </div>
+    <div class="hud" aria-hidden="true">
+      <svg viewBox="0 0 184 128" fill="none" stroke="#6B7487" stroke-width="1.5" stroke-linejoin="round">
+        <rect x="1" y="1" width="182" height="126" rx="6" fill="#EEF6EF" stroke="none"/>
+        <rect x="34" y="10" width="116" height="52" rx="2" fill="#F8FAFC"/>
+        <path d="M92 10v30M34 40h40M110 40h40"/>
+        <path d="M74 62h36" stroke="#F8FAFC" stroke-width="3"/>
+        <rect x="28" y="74" width="128" height="26" rx="3" fill="#BFE3F2" stroke="#7DB3D8"/>
+        <path id="route" d="M92 122 C92 110 92 104 92 87 C92 78 92 70 92 62 C92 52 92 46 92 30" stroke="#2563EB" stroke-dasharray="3 4" opacity=".5"/>
+        <circle id="you" cx="92" cy="122" r="5" fill="#2563EB" stroke="#fff" stroke-width="2"/>
+      </svg>
+      <div class="loc"><span>You are in</span><b id="loc">Overview</b></div>
+    </div>
+    <ol class="prog" aria-hidden="true"><li class="on"><span class="ring"></span>Overview</li><li><span class="ring"></span>Pool deck</li><li><span class="ring"></span>Living room</li></ol>
+    <div class="cue">Scroll to fly in</div>
+  </div>
+</header>
+
+<!-- 2. SOCIAL PROOF: fill PROOF in the script with real clients and quotes; the section stays hidden while it is empty -->
+<section class="band white proof" id="proof" hidden>
+  <div class="wrap">
+    <h2 class="sec rise">Properties guests have already walked through</h2>
+    <div class="logos rise" id="logos"></div>
+    <div class="quotes" id="quotes"></div>
+  </div>
+</section>
+
+<!-- 3. PROBLEM: what they deal with + what it costs -->
+<section class="band" id="problem">
+  <div class="wrap">
+    <div class="head rise">
+      <h2 class="sec">Photos make guests guess. Every guess costs you something</h2>
+      <p class="lede">A gallery shows one angle at a time. Guests can't tell how big the room is, what the view really looks like or how the spaces connect, so they fill the gaps with doubt.</p>
+    </div>
+    <div class="costs" id="costs"></div>
+  </div>
+</section>
+
+<!-- 4. SOLUTION: features, each with a benefit and a visual -->
+<section class="band white" id="services">
+  <div class="wrap">
+    <div class="head rise">
+      <h2 class="sec">One studio for the tour, the website and the marketing</h2>
+      <p class="lede">We replace the guessing with a place guests can walk through, then put it everywhere they look.</p>
+    </div>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<!-- 5. HOW IT WORKS: three steps -->
+<section class="proc" id="how">
+  <div class="stick">
+    <div>
+      <h2 class="sec">Three steps from your front door to their screen</h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="stage" aria-hidden="true"><div class="tower" id="tower"></div></div>
+  </div>
+</section>
+
+<!-- 6. FAQ: remove doubts -->
+<section class="band white" id="faq">
+  <div class="wrap faq">
+    <div class="sticky rise">
+      <h2 class="sec">Questions owners ask before they book a scan</h2>
+      <p class="lede">Something else on your mind? Ask in the form below and we'll answer it directly.</p>
+    </div>
+    <div class="qs" id="qs"></div>
+  </div>
+</section>
+
+<!-- 7. FINAL CTA: benefit headline + action -->
+<section class="band cta" id="contact">
+  <div class="wrap">
+    <div class="rise">
+      <h2 class="sec">Get booked by guests who've already looked around</h2>
+      <p class="lede">Tell us about your property and what you need. We'll come back with a plan and a quote.</p>
+      <ul class="checks">
+        <li><span class="ring" aria-hidden="true"></span>One team for the scan, the website and the marketing</li>
+        <li><span class="ring" aria-hidden="true"></span>Works on the website you already have</li>
+        <li><span class="ring" aria-hidden="true"></span>Tours that open on any phone</li>
+      </ul>
+    </div>
+    <form id="form" novalidate>
+      <div class="two">
+        <label>Your name<input id="f-name" name="name" autocomplete="name" placeholder="Nimal Perera"></label>
+        <label>Business name<input id="f-biz" name="business" placeholder="Palm Bay Villa"></label>
+      </div>
+      <div class="two">
+        <label>Email or phone<input id="f-contact" name="contact" placeholder="name@business.com"></label>
+        <label>Property type<select id="f-type" name="type"><option>Hotel or resort</option><option>Villa</option><option>Restaurant or café</option><option>Apartment</option><option>Other</option></select></label>
+      </div>
+      <fieldset>
+        <legend>What do you need</legend>
+        <div class="chips" id="chips"></div>
+      </fieldset>
+      <label>Anything else<textarea id="f-msg" name="message" placeholder="Number of rooms, timeline, your current website"></textarea></label>
+      <div class="err" id="err" role="alert"></div>
+      <div class="ok" id="ok" role="status"></div>
+      <button class="btn pri" type="submit">Book a scan</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="fgrid">
+    <div><div class="big">Studio</div><p style="margin:0;max-width:22rem">3D virtual tours, websites, marketing and content for hotels, villas, restaurants and apartments</p></div>
+    <div><h4>Explore</h4><ul><li><a href="#problem">Why 3D</a></li><li><a href="#services">Services</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+    <div><h4>Services</h4><ul><li><a href="#services">3D virtual tours</a></li><li><a href="#services">Websites</a></li><li><a href="#services">Digital marketing</a></li><li><a href="#services">Content and video</a></li><li><a href="#services">Graphic design</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li>hello@yourstudio.com</li><li>+94 77 000 0000</li><li>Sri Lanka</li><li><a href="#contact">Book a scan</a></li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 Studio</span><span>Placeholder contact details</span></div>
+</footer>
+
+<script>
+{
+document.documentElement.classList.add('js');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Social proof. Add only real clients and real quotes, with permission.
+   clients: ['Palm Bay Villa', ...]
+   quotes: [{text:'...', name:'Owner name', place:'Property, town'}] */
+const PROOF={clients:[],quotes:[]};
+if(PROOF.clients.length||PROOF.quotes.length){
+ document.getElementById('proof').hidden=false;
+ document.getElementById('logos').innerHTML=PROOF.clients.map(c=>`<span>${esc(c)}</span>`).join('');
+ document.getElementById('quotes').innerHTML=PROOF.quotes.map(q=>`<figure class="quote rise"><p>“${esc(q.text)}”</p><cite>${esc(q.name)}, ${esc(q.place)}</cite></figure>`).join('');
+ if(PROOF.clients.length){const t=document.getElementById('trust');t.hidden=false;t.innerHTML='Trusted by <b>'+PROOF.clients.slice(0,3).map(esc).join(', ')+'</b>'+(PROOF.clients.length>3?` and ${PROOF.clients.length-3} more`:'')}
+}
+
+const costs=[
+ ['Doubt','They can’t picture it','Wide-angle photos hide the real size of a room and how the spaces connect'],
+ ['Lost','They book elsewhere','A guest who can’t picture your place books one they can'],
+ ['Fees','They book through a middleman','Or they book through a listing site, and you pay a commission on the stay'],
+ ['Reviews','They feel misled','When the room isn’t what they imagined, they say so where everyone can read it']
+];
+document.getElementById('costs').innerHTML=costs.map(([w,t,d])=>`<div class="cost rise"><div class="w">${w}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+const S='fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
+const A='#2563EB';
+const vis={
+ tour:'',
+ web:`<svg viewBox="0 0 320 180" ${S}><rect x="30" y="20" width="260" height="150" rx="10"/><path d="M30 44h260"/><circle cx="46" cy="32" r="3"/><circle cx="58" cy="32" r="3"/><rect x="48" y="60" width="150" height="92" rx="6"/><path d="M80 120l30-24 26 18 22-14 24 20"/><rect x="214" y="60" width="58" height="10" rx="3"/><rect x="214" y="78" width="40" height="8" rx="3"/><rect x="214" y="132" width="58" height="20" rx="6" fill="${A}" stroke="${A}"/></svg>`,
+ mkt:`<svg viewBox="0 0 320 180" ${S}><rect x="110" y="10" width="100" height="164" rx="16"/><rect x="122" y="34" width="76" height="76" rx="6"/><path d="M134 96l18-16 14 10 12-8 10 10"/><path d="M122 122h60M122 134h40"/><rect x="122" y="148" width="76" height="16" rx="5" fill="${A}" stroke="${A}"/><path d="M230 90h50m-12-12 12 12-12 12"/></svg>`,
+ cnt:`<svg viewBox="0 0 320 180" ${S}><rect x="40" y="20" width="76" height="66" rx="6"/><rect x="122" y="20" width="76" height="66" rx="6" fill="${A}" stroke="${A}"/><rect x="204" y="20" width="76" height="66" rx="6"/><rect x="40" y="94" width="76" height="66" rx="6"/><rect x="122" y="94" width="76" height="66" rx="6"/><rect x="204" y="94" width="76" height="66" rx="6"/><path d="M152 44l20 12-20 12z" fill="#fff" stroke="#fff"/><path d="M52 74l16-14 12 8 10-6 14 12"/></svg>`,
+ vid:`<svg viewBox="0 0 320 180" ${S}><rect x="30" y="30" width="260" height="120" rx="8"/><path d="M30 46h260M30 134h260"/><path d="M50 30v16M80 30v16M110 30v16M140 30v16M170 30v16M200 30v16M230 30v16M260 30v16M50 134v16M80 134v16M110 134v16M140 134v16M170 134v16M200 134v16M230 134v16M260 134v16"/><circle cx="160" cy="90" r="26" fill="${A}" stroke="${A}"/><path d="M152 78l20 12-20 12z" fill="#fff" stroke="#fff"/></svg>`,
+ gfx:`<svg viewBox="0 0 320 180" ${S}><rect x="70" y="30" width="110" height="140" rx="6" transform="rotate(-8 125 100)"/><rect x="140" y="20" width="110" height="140" rx="6" fill="#fff"/><path d="M162 46h66M162 64h40M162 84h66M162 98h50M162 118h66M162 132h44"/><rect x="162" y="140" width="30" height="8" rx="2" fill="${A}" stroke="${A}"/></svg>`
+};
+{
+ const C=Math.cos(Math.PI/6),k=26,ox=200,oy=70;
+ const P=(x,y,z)=>[ox+(x-y)*C*k,oy+(x+y)*.5*k-z*k];
+ const pts=a=>a.map(q=>P(...q).map(n=>n.toFixed(1)).join(',')).join(' ');
+ const poly=(a,f,st='currentColor')=>`<polygon points="${pts(a)}" fill="${f}" stroke="${st}"/>`;
+ const blk=(x0,y0,x1,y1,h,top,side,st)=>poly([[x0,y1,0],[x1,y1,0],[x1,y1,h],[x0,y1,h]],side,st)+poly([[x1,y0,0],[x1,y1,0],[x1,y1,h],[x1,y0,h]],side,st)+poly([[x0,y0,h],[x1,y0,h],[x1,y1,h],[x0,y1,h]],top,st);
+ const wallB=(x0,x1,y,h)=>poly([[x0,y,0],[x1,y,0],[x1,y,h],[x0,y,h]],'#F8FAFC');
+ const wallL=(x,y0,y1,h)=>poly([[x,y0,0],[x,y1,0],[x,y1,h],[x,y0,h]],'#E2E8F0');
+ const ring=(x,y,z,c)=>{const [a,b]=P(x,y,z);return `<circle cx="${a}" cy="${b}" r="6" fill="${c}" stroke="none"/><circle cx="${a}" cy="${b}" r="12" fill="none" stroke="${c}"/>`};
+ let g=poly([[0,0,0],[10,0,0],[10,7,0],[0,7,0]],'#F8FAFC');
+ g+=wallL(0,0,7,3)+wallB(0,10,0,3);
+ g+=blk(5,0,5.25,3.6,1.6,'#F8FAFC','#E2E8F0');
+ g+=poly([[0.8,1.6,0],[4.2,1.6,0],[4.2,4.6,0],[0.8,4.6,0]],'#ECEFF4');
+ g+=blk(1,.3,4,1.3,.9,A,'#1D4ED8',A);
+ g+=blk(1.8,2.4,3.2,3.4,.5,'#CBD5E1','#94A3B8');
+ g+=blk(6,.3,9.7,1,1.1,'#F8FAFC','#E2E8F0');
+ g+=blk(6.6,2.6,9,4,.9,'#CBD5E1','#94A3B8');
+ g+=ring(2.5,2,2.6,A)+ring(7.8,3.2,2.4,'currentColor');
+ vis.tour=`<svg viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">${g}</svg>`;
+}
+const feats=[
+ ['tour','3D virtual tour','Guests walk every room, terrace and view before they book, so they arrive knowing exactly what they chose',1],
+ ['web','A website built around it','The tour sits next to your booking button, so a curious look turns into an enquiry'],
+ ['mkt','Digital marketing','Posts and ads send people straight into the tour, where they make up their mind'],
+ ['cnt','Content creation','Fresh photos and reels keep your pages active without you picking up a camera'],
+ ['vid','Videography','A short film carries the mood of the place: the light, the sound, the view'],
+ ['gfx','Graphic design','Menus, brochures and posts that match, so your brand looks the same everywhere']
+];
+document.getElementById('feats').innerHTML=feats.map(([k,t,d,b])=>`<article class="feat rise${b?' big':''}"><div class="vis" aria-hidden="true">${vis[k]}</div><div class="txt"><h3>${t}</h3><p>${d}</p></div></article>`).join('');
+
+const steps=[
+ ['Scan','We visit your property and capture every room, terrace and view in 3D','a-scan',''],
+ ['Build','We turn the scan into a tour and put it on your website, right beside the booking button','a-embed',''],
+ ['Grow','We market it with photos, reels and ads that send people into the tour','a-grow','<i style="height:35%"></i><i style="height:55%"></i><i style="height:75%"></i><i style="height:100%"></i>']
+];
+document.getElementById('steps').innerHTML=steps.map(([t,d])=>`<li><span class="ring" aria-hidden="true"></span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('');
+document.getElementById('tower').innerHTML=steps.map(([t,,a,inner])=>`<div class="plate"><div class="art ${a}">${inner}</div><b>${t}</b></div>`).join('');
+
+const qs=[
+ ['What kinds of properties do you work with?','Hotels and resorts, villas and holiday homes, restaurants and cafés, and apartments for rent or sale. If guests or buyers want to see it before they come, we can scan it.'],
+ ['Do I need a new website?','No. We can add the tour to the website you already have, or build a new one around it if yours needs it.'],
+ ['Will the tour work on phones?','Yes. Guests can explore it on a phone, a tablet or a computer, with nothing to install.'],
+ ['Where can I share the tour?','You get a link you can put on your website, your social pages, in messages to guests, and anywhere else your listings allow a link.'],
+ ['Do you only do the 3D tour?','No. We also handle the website, the photos and videos, the social content, the ads and the design work, so it all comes from one team.'],
+ ['How much does it cost?','It depends on the size of your property and the services you need. Tell us about it in the form and we’ll send a quote.']
+];
+document.getElementById('qs').innerHTML=qs.map(([q,a],i)=>`<details${i===0?' open':''}><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+const needs=['3D tour','Website','Marketing','Content','Videography','Graphic design'];
+document.getElementById('chips').innerHTML=needs.map(n=>`<label><input type="checkbox" name="needs" value="${n}">${n}</label>`).join('');
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rise').forEach(el=>{const sib=[...el.parentElement.children].filter(c=>c.classList.contains('rise'));el.style.transitionDelay=Math.min(sib.indexOf(el),5)*50+'ms';io.observe(el)});
+
+const form=document.getElementById('form'),err=document.getElementById('err'),ok=document.getElementById('ok');
+form.addEventListener('input',()=>{err.textContent=''});
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const n=document.getElementById('f-name').value.trim(),c=document.getElementById('f-contact').value.trim();
+ if(!n){err.textContent='Enter your name';return}
+ if(!c){err.textContent='Add an email or phone number so we can reply';return}
+ ok.textContent=`Thanks, ${n}. This preview doesn't send messages yet. It will once the site is connected to your email or WhatsApp.`;
+ ok.style.display='block';
+});
+
+const nav=document.getElementById('nav'),hero=document.querySelector('.hero'),proc=document.querySelector('.proc');
+const plates=[...document.querySelectorAll('.plate')],lis=[...document.querySelectorAll('#steps li')];
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight))};
+let heroP=0;
+function onScroll(){
+ nav.classList.toggle('solid',scrollY>40);
+ heroP=prog(hero);
+ const q=prog(proc),act=Math.min(2,Math.floor(q*3.0001)),gap=20+sm(0,.35,q)*88;
+ plates.forEach((p,i)=>{p.style.transform=`translateZ(${i*gap+(i===act?16:0)}px)`;p.classList.toggle('on',i===act)});
+ lis.forEach((l,i)=>l.classList.toggle('on',i===act));
+ kick();
+}
+
+/* hero frame sequence */
+const N=150,BG='#DAE5E7',canvas=document.getElementById('seq'),ctx=canvas.getContext('2d'),stick=canvas.parentElement;
+const portrait=matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
+const IW=1280,IH=720;
+let last=-1;
+const imgs=Array.from({length:N},()=>new Image());
+// load coarse to fine so scrubbing works before every frame has arrived
+const order=[];[32,16,8,4,2,1].forEach(st=>{for(let i=0;i<N;i+=st)if(!order.includes(i))order.push(i)});if(!order.includes(N-1))order.splice(1,0,N-1);
+let qi=0;const pump=()=>{if(qi>=order.length)return;const i=order[qi++],im=imgs[i];im.decoding='async';im.onload=()=>{im.ok=true;last=-1;kick();pump()};im.onerror=pump;im.src=`frames/f${String(i).padStart(3,'0')}.webp`};for(let k=0;k<6;k++)pump();
+const caps=[...document.querySelectorAll('.hero .cap')],hs=[...document.querySelectorAll('.hs')],pl=[...document.querySelectorAll('.prog li')];
+const veil=document.querySelector('.veil'),cue=document.querySelector('.cue'),route=document.getElementById('route'),you=document.getElementById('you'),locEl=document.getElementById('loc'),RL=route.getTotalLength();
+let cw=1,ch=1,ps=0,ticking=false,lastLoc='';
+function size(){const d=Math.min(devicePixelRatio||1,2);cw=stick.clientWidth;ch=stick.clientHeight;canvas.width=Math.round(cw*d);canvas.height=Math.round(ch*d);ctx.setTransform(d,0,0,d,0,0);last=-1}
+function near(i){for(let k=i;k>=0;k--)if(imgs[k].ok)return imgs[k];for(let k=i;k<N;k++)if(imgs[k].ok)return imgs[k];return null}
+// where the frame sits on screen: cover on desktop; on phones the whole model shows low on screen, then grows to cover as the camera moves in
+function rectAt(p){
+ const cov=Math.max(cw/IW,ch/IH);
+ if(!portrait){const dw=IW*cov,dh=IH*cov;return{dx:(cw-dw)/2+cw*.06*(1-sm(0,.3,p)),dy:(ch-dh)/2,dw,dh}}
+ const t=sm(.2,.9,p),sc=lerp(cw/IW*1.55,cov,t),dw=IW*sc,dh=IH*sc;
+ return{dx:(cw-dw)*lerp(.62,.66,t),dy:lerp(ch*.72-dh/2,(ch-dh)/2,t),dw,dh}}
+function kick(){if(!ticking){ticking=true;requestAnimationFrame(loop)}}
+function loop(){
+ ticking=false;
+ const p=heroP;ps+=(p-ps)*(reduce?1:.16);if(Math.abs(p-ps)<.0004)ps=p;
+ const f=clamp((ps-.02)/.86)*(N-1),idx=Math.min(N-2,Math.floor(f)),fr=f-idx;
+ const r=rectAt(ps),key=Math.round(f*1000)+'|'+Math.round(r.dw)+'|'+Math.round(r.dy)+'|'+cw+'|'+ch;
+ if(key!==last){last=key;ctx.globalAlpha=1;ctx.fillStyle=BG;ctx.fillRect(0,0,cw,ch);
+  const a=near(idx),b=near(idx+1);
+  if(a)ctx.drawImage(a,r.dx,r.dy,r.dw,r.dh);
+  const al=sm(.3,.7,fr);if(b&&al>.01){ctx.globalAlpha=al;ctx.drawImage(b,r.dx,r.dy,r.dw,r.dh);ctx.globalAlpha=1}}
+ const t0=sm(.02,.12,ps);
+ const c=[1-t0,sm(.16,.22,ps)*(1-sm(.38,.44,ps)),sm(.5,.56,ps)*(1-sm(.74,.8,ps)),sm(.88,.94,ps)];
+ caps.forEach((el,i)=>{const o=c[i];el.style.opacity=o;el.style.visibility=o<.01?'hidden':'visible';el.style.pointerEvents=o>.5?'auto':'none';
+  el.style.transform=reduce?'':i===0?`perspective(1000px) translateY(${-t0*60}px) rotateX(${t0*18}deg) scale(${1-t0*.08})`:`perspective(1000px) rotateY(${(1-o)*-24}deg) translateX(${(1-o)*-32}px)`});
+ const ho=sm(.9,.96,ps);
+ hs.forEach(h=>{if(ho<=0){h.style.opacity=0;return}const x=r.dx+(+h.dataset.x)*r.dw,y=r.dy+(+h.dataset.y)*r.dh,inside=x>12&&x<cw-12&&y>72&&y<(portrait?ch*.59:ch-60);h.style.opacity=inside?ho:0;
+  h.style.transform=h.classList.contains('l')?`translate(calc(${x}px - 100% + 11px),${y}px) translateY(-50%)`:`translate(${x-11}px,${y}px) translateY(-50%)`});
+ const pt=route.getPointAtLength(sm(.04,.88,ps)*RL);you.setAttribute('cx',pt.x.toFixed(1));you.setAttribute('cy',pt.y.toFixed(1));
+ const loc=ps<.3?'Overview':ps<.66?'Pool deck':'Living room';if(loc!==lastLoc){locEl.textContent=loc;lastLoc=loc}
+ const st=ps<.3?0:ps<.66?1:2;pl.forEach((l,i)=>l.classList.toggle('on',i<=st));
+ if(veil)veil.style.opacity=1-t0;if(cue)cue.style.opacity=1-sm(0,.04,ps);
+ if(ps!==p)kick();
+}
+new ResizeObserver(()=>{size();kick()}).observe(stick);size();
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+}
+</script>
+</body>
+</html>
