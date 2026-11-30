@@ -132,6 +132,29 @@ nav.top .btn{min-height:36px;padding:0 16px;font-size:14px;border-radius:8px}
 @media(max-width:980px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat.big{grid-row:auto}}
 @media(max-width:600px){.feats{grid-template-columns:1fr}.feat.big{grid-column:auto}.feat.big .vis{min-height:220px}.feat.big h3{font-size:32px}}
 
+/* demo: real 3D scenes from SuperSplat, poster first, viewer loads on click */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.stage3d{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--ink);border:1px solid var(--line)}
+.stage3d img,.stage3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.stage3d img{object-fit:cover}
+.stage3d .ov3d{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,23,42,.24)}
+.stage3d .tag3d{position:absolute;left:16px;bottom:16px;max-width:calc(100% - 32px);background:var(--card);border-radius:8px;padding:6px 12px;font-size:13px;box-shadow:0 4px 12px rgba(15,23,42,.14)}
+.stage3d .tag3d b{font-weight:500}
+.stage3d.live .ov3d,.stage3d.live .tag3d{display:none}
+.scenes{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.scene{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:8px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.scene:hover{border-color:var(--ink3)}
+.scene[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.scene img{width:88px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--raised)}
+.scene b{display:block;font-weight:500;font-size:15px;line-height:1.3}
+.scene small{display:block;font-size:13px;color:var(--ink3);margin-top:2px}
+.scenes .src{display:inline-block;font-size:13px;color:var(--ink3);margin:6px 0 0 8px}
+.scenes .src:hover{color:var(--ink)}
+.credit{margin:24px 0 0;font-size:14px;color:var(--ink3);max-width:48rem}
+.credit a{color:var(--ink2)}
+.hint3d{margin:12px 0 0;font-size:14px;color:var(--ink3)}
+@media(max-width:860px){.demo{grid-template-columns:1fr}.stage3d{aspect-ratio:4/5}}
+
 /* how it works */
 .proc{height:300vh;position:relative}
 .proc .stick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:48px;padding:0 max(5vw,20px);max-width:1340px;margin:0 auto}
@@ -326,6 +349,28 @@ html.lock{overflow:hidden}
   </div>
 </section>
 
+<!-- 4b. DEMO: three example 3D scenes from SuperSplat (superspl.at), by other creators; each viewer loads only when opened -->
+<section class="band" id="demo">
+  <div class="wrap">
+    <div class="head rise">
+      <h2 class="sec">Walk through a 3D scan yourself</h2>
+      <p class="lede">Pick a scene and open it. This is the kind of space your guests can explore on your website before they book.</p>
+    </div>
+    <div class="demo rise">
+      <div>
+        <div class="stage3d" id="stage3d">
+          <img id="poster3d" alt="" width="1280" height="720" loading="lazy" decoding="async">
+          <div class="ov3d"><button class="btn pri" id="play3d" type="button">Open the 3D scene</button></div>
+          <div class="tag3d" id="tag3d"></div>
+        </div>
+        <p class="hint3d">Drag to look around. Scroll or pinch to move closer.</p>
+      </div>
+      <ul class="scenes" id="scenes"></ul>
+    </div>
+    <p class="credit">These example scenes come from <a href="https://superspl.at" target="_blank" rel="noopener">SuperSplat</a> (superspl.at). They were made by other creators, credited on each scene, and are not our own work.</p>
+  </div>
+</section>
+
 <!-- 5. HOW IT WORKS: three steps -->
 <section class="proc" id="how">
   <div class="stick">
@@ -434,6 +479,33 @@ const feats=[
  ['gfx','Graphic design','Menus, brochures and posts that match, so your brand looks the same everywhere']
 ];
 document.getElementById('feats').innerHTML=feats.map(([k,t,d,b])=>`<article class="feat rise${b?' big':''}"><div class="vis"><img src="images/${k}.webp" alt="" width="${b?1600:1200}" height="${b?1194:670}" loading="lazy" decoding="async"></div><div class="txt"><h3>${t}</h3><p>${d}</p></div></article>`).join('');
+
+/* Demo scenes hosted on SuperSplat (superspl.at). Credit each creator; keep the licence where the scene page shows one. */
+const SCENES=[
+ {id:'a7c5e48c',title:'BASIC2',by:'mrshi123'},
+ {id:'a187fde0',title:'Meeting Room with Green Wall',by:'spaitial'},
+ {id:'78e7a5cd',title:'Milano, Little Nail Shop',by:'argenzio',lic:'CC BY-NC 4.0'}
+];
+{
+ const thumb=id=>`https://s3-eu-west-1.amazonaws.com/images.playcanvas.com/splat/${id}/v1/xl.webp`;
+ const stage=document.getElementById('stage3d'),poster=document.getElementById('poster3d'),tag=document.getElementById('tag3d'),list=document.getElementById('scenes');
+ const byline=s=>`by ${esc(s.by)}${s.lic?` · ${esc(s.lic)}`:''}`;
+ list.innerHTML=SCENES.map((s,i)=>`<li><button class="scene" type="button" data-i="${i}" aria-pressed="${i===0}"><img src="${thumb(s.id)}" alt="" width="88" height="66" loading="lazy" decoding="async"><span><b>${esc(s.title)}</b><small>${byline(s)}</small></span></button><a class="src" href="https://superspl.at/view?id=${s.id}" target="_blank" rel="noopener">View on SuperSplat</a></li>`).join('');
+ let cur=0,frame=null;
+ function show(i){
+  cur=i;const s=SCENES[i];
+  list.querySelectorAll('.scene').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  poster.src=thumb(s.id);tag.innerHTML=`<b>${esc(s.title)}</b> ${byline(s)}`;
+  if(frame)frame.src=`https://superspl.at/s?id=${s.id}`;
+ }
+ function play(){
+  if(!frame){frame=document.createElement('iframe');frame.allow='fullscreen; xr-spatial-tracking';frame.allowFullscreen=true;stage.appendChild(frame)}
+  const s=SCENES[cur];frame.title=`3D scene: ${s.title} by ${s.by}, from SuperSplat`;frame.src=`https://superspl.at/s?id=${s.id}`;stage.classList.add('live');
+ }
+ list.addEventListener('click',e=>{const b=e.target.closest('.scene');if(b)show(+b.dataset.i)});
+ document.getElementById('play3d').addEventListener('click',play);
+ show(0);
+}
 
 const steps=[
  ['Scan','We visit your property and capture every room, terrace and view in 3D','a-scan',''],
@@ -613,7 +685,7 @@ const mouse=new THREE.Vector2(fine?-.85:0,fine?-.45:0);
 let mx=-40,my=-40,dw=16,tw=16;
 if(useDot)root.classList.add('cur');
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX;my=e.clientY;mouse.set(2*mx/innerWidth-1,-2*my/innerHeight+1)},{passive:true});
-document.addEventListener('mouseover',e=>{const t=e.target;tw=t.closest('input,textarea,select')?0:+(t.closest('[data-cursor]')?.dataset.cursor??16)});
+document.addEventListener('mouseover',e=>{const t=e.target;tw=t.closest('input,textarea,select,iframe')?0:+(t.closest('[data-cursor]')?.dataset.cursor??16)});
 root.addEventListener('mouseleave',()=>{tw=0});root.addEventListener('mouseenter',()=>{tw=16});
 
 /* ---------- letter-by-letter reveals on scroll ---------- */
