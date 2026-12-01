@@ -8,7 +8,7 @@ Single-page marketing site for a Sri Lankan studio that makes 3D virtual tours, 
 - `images/*.webp`: the six service card images (tour 1600px wide, the rest 1200px). Three of them also seed the dot cloud.
 
 ## Page structure (landing-page formula: hero, proof, problem, solution, how it works, FAQ, final CTA)
-1. Hero: sticky canvas frame sequence (420vh tall section), headline "Step inside", caption cards that swing in, tour hotspots on the last frame, mini floor plan and room progress.
+1. Hero: sticky canvas frame sequence (480vh tall section), headline "Step inside", caption cards that swing in, tour hotspots on the last frame, mini floor plan and room progress. The last 60vh is an exit: cards leave first, then the whole stage fades to the page background while the next section (pulled up by `margin-bottom:-50vh`) rises over it, so there is no hard edge.
 2. Social proof: hidden until real data is added to `PROOF` in the script. Never invent clients or quotes.
 3. Problem, 4. Solution (6 services with images), 4b. Demo `#demo`: three example 3D scenes from SuperSplat (superspl.at) in `SCENES`, by other creators. Show a poster first and load the viewer iframe only on click. Always keep the SuperSplat credit and each creator's name and licence; these are not Studio's work. 5. How it works (3 steps on a CSS 3D layer stack), 6. FAQ, 7. Final CTA form plus footer.
 

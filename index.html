@@ -57,7 +57,9 @@ nav.top .btn{min-height:36px;padding:0 16px;font-size:14px;border-radius:8px}
 @media(max-width:860px){nav.top ul{display:none}}
 
 /* hero */
-.hero{height:420vh;position:relative}
+/* the last 60vh of the hero is an exit: the sticky stage dissolves into the page while the next section (pulled up 50vh) rises over it */
+.hero{height:480vh;position:relative;margin-bottom:-50vh}
+.band{position:relative}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#DAE5E7}
 #seq{position:absolute;inset:0;width:100%;height:100%;display:block;background:#DAE5E7 url(frames/f000.webp) 50% 50%/cover no-repeat}
 .cap{position:absolute;left:max(5vw,20px);bottom:clamp(96px,12vh,120px);transform-origin:0 100%;will-change:transform,opacity}
@@ -542,13 +544,20 @@ form.addEventListener('submit',e=>{
  ok.style.display='block';
 });
 
-const nav=document.getElementById('nav'),hero=document.querySelector('.hero'),proc=document.querySelector('.proc');
+const nav=document.getElementById('nav'),hero=document.querySelector('.hero'),heroStage=hero.querySelector('.stick'),proc=document.querySelector('.proc');
 const plates=[...document.querySelectorAll('.plate')],lis=[...document.querySelectorAll('#steps li')];
 const prog=el=>{const r=el.getBoundingClientRect(),d=r.height-innerHeight;return d>0?clamp(-r.top/d):0};
-let heroP=0;
+let heroP=0,heroUi=1;
+const heroHud=[...hero.querySelectorAll('.hud,.prog')];
 function onScroll(){
  nav.classList.toggle('solid',scrollY>40);
- heroP=prog(hero);
+ // hero story over the first part of the scroll, then a 60vh exit where the stage fades to the page background
+ const hr=hero.getBoundingClientRect(),span=hr.height-innerHeight,exl=innerHeight*.6;
+ heroP=span-exl>0?clamp(-hr.top/(span-exl)):0;
+ const hx=span>exl?clamp((-hr.top-(span-exl))/exl):0,so=1-sm(.1,1,hx);
+ window.__heroExit=hx;heroStage.style.opacity=so;heroStage.style.visibility=so<.01?'hidden':'';
+ // cards, hotspots and the mini map leave first, so no text sits under the next heading as it arrives
+ const ui=1-sm(0,.4,hx);if(ui!==heroUi)heroHud.forEach(e=>{e.style.opacity=ui;e.style.visibility=ui<.01?'hidden':''});heroUi=ui;
  const q=prog(proc),act=Math.min(2,Math.floor(q*3.0001)),gap=20+sm(0,.35,q)*88;
  plates.forEach((p,i)=>{p.style.transform=`translateZ(${i*gap+(i===act?16:0)}px)`;p.classList.toggle('on',i===act)});
  lis.forEach((l,i)=>l.classList.toggle('on',i===act));
@@ -587,10 +596,10 @@ function loop(){
   if(a)ctx.drawImage(a,r.dx,r.dy,r.dw,r.dh)}
  const t0=sm(.02,.12,ps);
  const c=[1-t0,sm(.16,.22,ps)*(1-sm(.38,.44,ps)),sm(.5,.56,ps)*(1-sm(.74,.8,ps)),sm(.88,.94,ps)];
- caps.forEach((el,i)=>{const o=c[i];el.style.opacity=o;el.style.visibility=o<.01?'hidden':'visible';el.style.pointerEvents=o>.5?'auto':'none';
+ caps.forEach((el,i)=>{const o=c[i]*heroUi;el.style.opacity=o;el.style.visibility=o<.01?'hidden':'visible';el.style.pointerEvents=o>.5?'auto':'none';
   el.style.transform=reduce?'':i===0?`perspective(1000px) translateY(${-t0*60}px) rotateX(${t0*18}deg) scale(${1-t0*.08})`:`perspective(1000px) rotateY(${(1-o)*-24}deg) translateX(${(1-o)*-32}px)`});
  const ho=sm(.9,.96,ps);
- hs.forEach(h=>{if(ho<=0){h.style.opacity=0;return}const x=r.dx+(+h.dataset.x)*r.dw,y=r.dy+(+h.dataset.y)*r.dh,inside=x>12&&x<cw-12&&y>72&&y<(portrait?ch*.59:ch-60);h.style.opacity=inside?ho:0;
+ hs.forEach(h=>{if(ho<=0){h.style.opacity=0;return}const x=r.dx+(+h.dataset.x)*r.dw,y=r.dy+(+h.dataset.y)*r.dh,inside=x>12&&x<cw-12&&y>72&&y<(portrait?ch*.59:ch-60);h.style.opacity=inside?ho*heroUi:0;
   h.style.transform=h.classList.contains('l')?`translate(calc(${x}px - 100% + 11px),${y}px) translateY(-50%)`:`translate(${x-11}px,${y}px) translateY(-50%)`});
  const pt=route.getPointAtLength(sm(.04,.88,ps)*RL);you.setAttribute('cx',pt.x.toFixed(1));you.setAttribute('cy',pt.y.toFixed(1));
  const loc=ps<.3?'Overview':ps<.66?'Pool deck':'Living room';if(loc!==lastLoc){locEl.textContent=loc;lastLoc=loc}
@@ -860,7 +869,8 @@ function tick(){
  if(useDot){dw+=(tw-dw)*Math.min(1,dt*10);dot.style.width=dw.toFixed(1)+'px';dot.style.transform=`translate3d(${mx}px,${my}px,0) translate(-50%,-50%)`}
  if(!cloud)return;
  // skip WebGL while the hero or the footer covers the whole screen
- if(heroEl.getBoundingClientRect().bottom>innerHeight+1||foot.getBoundingClientRect().top<=0)return;
+ // the hero covers the canvas until its exit starts fading it out
+ if((heroEl.getBoundingClientRect().bottom>innerHeight+1&&!(window.__heroExit>0))||foot.getBoundingClientRect().top<=0)return;
  if(!started){started=true;if(!reduce){gsap.to(cam,{z:12,duration:3,ease:'power4.out'});gsap.to(U.uIntro,{value:1,duration:3,ease:'power4.out'})}}
  // morph + path: shape k sits on spot k; between spots the cloud bursts and reforms
  const A=spots.map(anchor),mid=innerHeight/2,seg=A[1].cy>mid?0:1;
