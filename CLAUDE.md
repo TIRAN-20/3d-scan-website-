@@ -5,7 +5,7 @@ Single-page marketing site for a Sri Lankan studio that makes 3D virtual tours, 
 ## Files
 - `index.html`: the whole site (HTML, CSS and JS in one file, no build step). Open it through a local server, not file://, so the frames load: `npx serve .` or `python -m http.server`.
 - `frames/f000.webp` … `frames/f149.webp`: 1280×720 frame sequence for the hero. The page scrubs through them on scroll and draws them to a canvas.
-- `images/*.webp`: the six service card images (tour 1600px wide, the rest 1200px). Three of them also seed the dot cloud.
+- `images/*.webp`: the six service card images (tour 1600px wide, the rest 1200px).
 
 ## Page structure (landing-page formula: hero, proof, problem, solution, how it works, FAQ, final CTA)
 1. Hero: sticky canvas frame sequence (480vh tall section), headline "Step inside", caption cards that swing in, tour hotspots on the last frame, mini floor plan and room progress. The last 60vh is an exit: cards leave first, then the whole stage fades to the page background while the next section (pulled up by `margin-bottom:-50vh`) rises over it, so there is no hard edge.
@@ -21,7 +21,7 @@ Single-page marketing site for a Sri Lankan studio that makes 3D virtual tours, 
 ## Effects layer (second script, `type="module"`)
 - Libraries from jsDelivr: three.js 0.160.0 (import map) and GSAP 3.13.0 with ScrollTrigger and SplitText. No ScrollSmoother: it breaks the `position:sticky` scenes in the hero and "How it works".
 - Loader ("STUDIO 0%") and hero intro, a difference-blend cursor dot (desktop), letter reveals on `h2.sec`, `.cost .w` and the footer word, and marquees (`.strip`) in Services and Contact.
-- A fixed WebGL canvas `#fx` sits behind the page: a dot cloud sampled from `images/tour`, `mkt` and `web` that forms on the three `.spot` boxes (Problem, FAQ, Contact) and bursts between them, plus dust and a dot grain. The hero, cards and footer are opaque and cover it; `.white` bands are translucent so it shows through.
+- A fixed WebGL canvas `#fx` sits behind the page: a dot cloud drawn from three simple icons in `ICONS` (Problem: house with a question mark, FAQ: chat bubble, Contact: calendar with a check) that forms on the three `.spot` boxes (Problem, FAQ, Contact) and bursts between them, plus dust and a dot grain. The hero, cards and footer are opaque and cover it; `.white` bands are translucent so it shows through.
 - `prefers-reduced-motion`: no loader, intro, reveals or marquee loops; the cloud still follows the scroll.
 
 ## Still to do

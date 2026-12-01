@@ -253,8 +253,8 @@ html.lock{overflow:hidden}
 .spot{position:absolute;pointer-events:none;visibility:hidden}
 #problem .spot{position:relative;height:clamp(260px,46vh,480px);margin:-16px 0 40px}
 .faq .spot{left:0;width:38%;top:clamp(280px,38%,420px);bottom:0}
-.cta .spot{left:0;width:44%;top:66%;bottom:0}
-@media(max-width:860px){.faq .spot,.cta .spot{left:0;right:0;width:auto;top:15%;bottom:15%}#problem .spot{height:34vh}}
+.cta .spot{left:0;width:44%;top:70%;bottom:0}
+@media(max-width:860px){.faq .spot,.cta .spot{left:0;right:0;width:auto;top:15%;bottom:15%}#problem .spot{height:34vh;margin-top:24px}}
 
 .js .rise{opacity:0;transform:translateY(12px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
 .js .rise.in{opacity:1;transform:none}
@@ -661,7 +661,7 @@ new IntersectionObserver(([e])=>{on=e.isIntersecting;if(on&&!raf)raf=requestAnim
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script type="module">
 /* Effects layer: loader + intro, cursor dot, letter reveals, marquees, and a WebGL dot cloud
-   (sampled from images/tour, mkt and web) that morphs between the Problem, FAQ and Contact sections. */
+   (drawn from three icons: house with a question mark, chat bubble, calendar with a check) that morphs between the Problem, FAQ and Contact sections. */
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -736,35 +736,50 @@ function forceShow(){
 }
 setTimeout(()=>{if(!window.__fxIntro&&!reduce)forceShow()},9000);
 
-/* ---------- image -> particle positions ---------- */
-async function sample(src,count){
- const img=new Image();img.src=src;await img.decode();
- const k=Math.min(1,800/img.naturalWidth),W=Math.round(img.naturalWidth*k),H=Math.round(img.naturalHeight*k),N=W*H;
- const cv=document.createElement('canvas');cv.width=W;cv.height=H;
- const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,W,H);
- const d=g.getImageData(0,0,W,H).data;
- // background colour = average of the four corners
- let br=0,bG=0,bb=0,n=0;
- for(const [cx,cy] of [[0,0],[W-12,0],[0,H-12],[W-12,H-12]])for(let y=cy;y<cy+12;y++)for(let x=cx;x<cx+12;x++){const i=(y*W+x)*4;br+=d[i];bG+=d[i+1];bb+=d[i+2];n++}
- br/=n;bG/=n;bb/=n;const bL=(.299*br+.587*bG+.114*bb)/255;
- // object = a colour shift away from the background, or clearly lighter (white walls); grey drop shadows are excluded
- const lum=new Float32Array(N),obj=new Uint8Array(N);let x0=W,y0=H,x1=0,y1=0;
- for(let p=0;p<N;p++){const i=p*4,r=d[i],gg=d[i+1],b=d[i+2],L=(.299*r+.587*gg+.114*b)/255;lum[p]=L;
-  const dr=r-br,dg=gg-bG,db=b-bb;
-  if(Math.max(Math.abs(dr-dg),Math.abs(dr-db),Math.abs(dg-db))>24||L-bL>.06){obj[p]=1;const x=p%W,y=(p/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
- // separable box blur of luminance
- const R=Math.max(2,Math.round(W/400)),D=2*R+1,tmp=new Float32Array(N),bl=new Float32Array(N);
- for(let y=0;y<H;y++){const o=y*W;let s=0;for(let x=-R;x<=R;x++)s+=lum[o+clamp(x,0,W-1)];for(let x=0;x<W;x++){tmp[o+x]=s/D;s+=lum[o+Math.min(W-1,x+R+1)]-lum[o+Math.max(0,x-R)]}}
- for(let x=0;x<W;x++){let s=0;for(let y=-R;y<=R;y++)s+=tmp[clamp(y,0,H-1)*W+x];for(let y=0;y<H;y++){bl[y*W+x]=s/D;s+=tmp[Math.min(H-1,y+R+1)*W+x]-tmp[Math.max(0,y-R)*W+x]}}
- // weights: outlines and edges get most of the points
- const ids=new Int32Array(N),cum=new Float64Array(N);let m=0,tot=0;
- for(let y=R;y<H-R;y++)for(let x=R;x<W-R;x++){const p=y*W+x;if(!obj[p])continue;
-  const nb=obj[p-1]+obj[p+1]+obj[p-W]+obj[p+W];if(nb<2)continue;
-  const edge=Math.abs(bl[p-R]-bl[p+R])+Math.abs(bl[p-R*W]-bl[p+R*W]),L=bl[p];
-  tot+=.06+L*L*L*.5+Math.min(edge*30,4)+(nb<4?3.5:0);ids[m]=p;cum[m++]=tot}
+/* ---------- icon -> particle positions ----------
+   Each section gets a bold, simple icon drawn on a canvas: outlines at full weight, a faint fill for body.
+   Points are sampled where the icon is drawn, weighted by how solid the pixel is. */
+function rr(p,x,y,w,h,r){p.moveTo(x+r,y);p.arcTo(x+w,y,x+w,y+h,r);p.arcTo(x+w,y+h,x,y+h,r);p.arcTo(x,y+h,x,y,r);p.arcTo(x,y,x+w,y,r);p.closePath()}
+const ICONS={
+ // Problem: a house with a question mark (guests can't picture the place)
+ house(g){
+  const body=new Path2D('M235 745 V330 L500 118 L765 330 V745 Z');
+  g.globalAlpha=.14;g.fill(body);g.globalAlpha=1;
+  g.stroke(new Path2D('M140 400 L500 108 L860 400'));
+  g.stroke(new Path2D('M235 330 V745 H765 V330'));
+  g.stroke(new Path2D('M665 230 V140 H745 V300'));
+  g.font='600 340px Outfit, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',500,560);
+ },
+ // FAQ: a chat bubble with three dots (questions and answers)
+ chat(g){
+  const b=new Path2D();rr(b,140,130,720,470,110);
+  const tail=new Path2D('M330 592 L245 745 L480 598');
+  g.globalAlpha=.14;g.fill(b);g.fill(new Path2D('M330 590 L245 745 L480 590 Z'));g.globalAlpha=1;
+  g.stroke(b);g.stroke(tail);
+  for(const x of [330,500,670]){g.beginPath();g.arc(x,365,48,0,Math.PI*2);g.fill()}
+ },
+ // Contact: a calendar with a check mark (a confirmed booking)
+ calendar(g){
+  const c=new Path2D();rr(c,170,190,660,580,72);
+  g.globalAlpha=.14;g.fill(c);g.globalAlpha=1;
+  g.stroke(c);g.stroke(new Path2D('M170 345 H830 M350 120 V255 M650 120 V255'));
+  g.lineWidth=54;g.stroke(new Path2D('M345 575 L465 685 L675 450'));
+ }
+};
+function iconPoints(kind,count){
+ const W=1000,H=860,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const g=cv.getContext('2d',{willReadFrequently:true});
+ g.lineCap=g.lineJoin='round';g.lineWidth=36;g.strokeStyle=g.fillStyle='#000';
+ ICONS[kind](g);
+ const d=g.getImageData(0,0,W,H).data,N=W*H,ids=new Int32Array(N),cum=new Float64Array(N);
+ let m=0,tot=0,x0=W,y0=H,x1=0,y1=0;
+ for(let p=0;p<N;p++){const a=d[p*4+3];if(a<8)continue;
+  const x=p%W,y=(p/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+  const k=a/255;tot+=k*k*k;ids[m]=p;cum[m++]=tot}
  const cx=(x0+x1)/2,cy=(y0+y1)/2,s=10/Math.max(x1-x0,y1-y0),out=new Float32Array(count*3);
  for(let j=0;j<count;j++){const r=Math.random()*tot;let lo=0,hi=m-1;while(lo<hi){const mid=(lo+hi)>>1;if(cum[mid]<r)lo=mid+1;else hi=mid}
-  const p=ids[lo];out[j*3]=(p%W+Math.random()-cx)*s;out[j*3+1]=-(((p/W)|0)+Math.random()-cy)*s;out[j*3+2]=(bl[p]-.55)*.5+(Math.random()-.5)*.18}
+  const p=ids[lo],solid=d[p*4+3]>200;
+  out[j*3]=(p%W+Math.random()-cx)*s;out[j*3+1]=-(((p/W)|0)+Math.random()-cy)*s;out[j*3+2]=(Math.random()-.5)*(solid?.3:.9)}
  return{pos:out,w:(x1-x0)*s,h:(y1-y0)*s};
 }
 
@@ -830,8 +845,8 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
 const cam={z:reduce?12:60};camera.position.set(0,0,cam.z);
 // one shared uniforms object: the loop, the intro and the scroll all drive the same values
-const U={uProgress:{value:0},uIntro:{value:reduce?1:0},uTime:{value:0},uCursor:{value:new THREE.Vector2(99,99)},uOpacity:{value:mobile?.35:.55},uDpr:{value:DPR},
- uColorA:{value:new THREE.Color('#2563EB')},uColorD:{value:new THREE.Color('#94A3B8')}};
+const U={uProgress:{value:0},uIntro:{value:reduce?1:0},uTime:{value:0},uCursor:{value:new THREE.Vector2(99,99)},uOpacity:{value:mobile?.6:.8},uDpr:{value:DPR},
+ uColorA:{value:new THREE.Color('#2563EB')},uColorD:{value:new THREE.Color('#1E3A8A')}};
 const mat=u=>new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending});
 function geo(n,p1,p2,p3,smax){
  const g=new THREE.BufferGeometry(),nor=new Float32Array(n*3),sc=new Float32Array(n);
@@ -896,8 +911,8 @@ const step=(n,done)=>gsap.to(counter,{innerText:n,duration:1,snap:{innerText:1},
  let runIntro=null;
  if(!reduce){setupReveals();runIntro=prepIntro();step(25)}
  shapes=[];
- const src=['images/tour.webp','images/mkt.webp','images/web.webp'];
- for(let i=0;i<3;i++){shapes.push(await sample(src[i],COUNT));if(!reduce&&i<2)step(50+25*i)}
+ const kinds=['house','chat','calendar'];
+ for(let i=0;i<3;i++){shapes.push(iconPoints(kinds[i],COUNT));if(!reduce&&i<2)step(50+25*i);await new Promise(r=>setTimeout(r))}
  const p1=shapes[0].pos;
  for(let n=COUNT-1;n>0;n--){const i=Math.floor(Math.random()*(n-1));for(let c=0;c<3;c++){const t=p1[n*3+c];p1[n*3+c]=p1[i*3+c];p1[i*3+c]=t}}
  cloud=new THREE.Points(geo(COUNT,p1,shapes[1].pos,shapes[2].pos,1),mat(U));cloud.frustumCulled=false;scene.add(cloud);
