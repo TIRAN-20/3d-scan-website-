@@ -544,7 +544,7 @@ form.addEventListener('submit',e=>{
 
 const nav=document.getElementById('nav'),hero=document.querySelector('.hero'),proc=document.querySelector('.proc');
 const plates=[...document.querySelectorAll('.plate')],lis=[...document.querySelectorAll('#steps li')];
-const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/(r.height-innerHeight))};
+const prog=el=>{const r=el.getBoundingClientRect(),d=r.height-innerHeight;return d>0?clamp(-r.top/d):0};
 let heroP=0;
 function onScroll(){
  nav.classList.toggle('solid',scrollY>40);
@@ -578,13 +578,13 @@ function rectAt(p){
 function kick(){if(!ticking){ticking=true;requestAnimationFrame(loop)}}
 function loop(){
  ticking=false;
- const p=heroP;ps+=(p-ps)*(reduce?1:.16);if(Math.abs(p-ps)<.0004)ps=p;
- const f=clamp((ps-.02)/.86)*(N-1),idx=Math.min(N-2,Math.floor(f)),fr=f-idx;
- const r=rectAt(ps),key=Math.round(f*1000)+'|'+Math.round(r.dw)+'|'+Math.round(r.dy)+'|'+cw+'|'+ch;
- if(key!==last){last=key;ctx.globalAlpha=1;ctx.fillStyle=BG;ctx.fillRect(0,0,cw,ch);
-  const a=near(idx),b=near(idx+1);
-  if(a)ctx.drawImage(a,r.dx,r.dy,r.dw,r.dh);
-  const al=sm(.3,.7,fr);if(b&&al>.01){ctx.globalAlpha=al;ctx.drawImage(b,r.dx,r.dy,r.dw,r.dh);ctx.globalAlpha=1}}
+ const p=heroP;if(!Number.isFinite(ps))ps=p;ps+=(p-ps)*(reduce?1:.16);if(Math.abs(p-ps)<.0004)ps=p;
+ // draw the single nearest frame: blending two neighbours made a soft double image
+ const f=clamp((ps-.02)/.86)*(N-1),idx=Math.round(f);
+ const r=rectAt(ps),key=idx+'|'+Math.round(r.dw)+'|'+Math.round(r.dy)+'|'+cw+'|'+ch;
+ if(key!==last){last=key;ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle=BG;ctx.fillRect(0,0,cw,ch);
+  const a=near(idx);
+  if(a)ctx.drawImage(a,r.dx,r.dy,r.dw,r.dh)}
  const t0=sm(.02,.12,ps);
  const c=[1-t0,sm(.16,.22,ps)*(1-sm(.38,.44,ps)),sm(.5,.56,ps)*(1-sm(.74,.8,ps)),sm(.88,.94,ps)];
  caps.forEach((el,i)=>{const o=c[i];el.style.opacity=o;el.style.visibility=o<.01?'hidden':'visible';el.style.pointerEvents=o>.5?'auto':'none';
